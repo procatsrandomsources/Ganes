@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Card Battle AI</title>
+    <style>
+        body { background: #121214; color: #fff; font-family: sans-serif; text-align: center; padding: 20px; }
+        .back { color: #00ffcc; text-decoration: none; font-weight: bold; display: inline-block; margin-bottom: 20px;}
+        .arena { display: flex; justify-content: center; gap: 40px; margin: 30px 0; }
+        .card-slot { width: 120px; height: 180px; border: 2px dashed #444; border-radius: 8px; display: flex; flex-direction: column; align-items: center; justify-content: center; background: #1a1a1f; }
+        .game-card { width: 110px; height: 170px; background: #fff; color: #000; border-radius: 6px; display: flex; flex-direction: column; justify-content: space-between; padding: 10px; box-sizing: border-box; font-weight: bold; font-size: 1.2rem; }
+        .red { color: #ff3333; }
+        button { background: #00ffcc; border: none; padding: 12px 24px; color: #000; font-weight: bold; border-radius: 4px; cursor: pointer; font-size: 1rem; }
+    </style>
+</head>
+<body>
+    <a href="index.html" class="back">← Main Menu</a>
+    <h2>Tactical Card Battle</h2>
+    <h3 id="roundStatus">Press Draw to Fight!</h3>
+    
+    <div class="arena">
+        <div>
+            <h4>Your Card</h4>
+            <div id="playerSlot" class="card-slot"></div>
+        </div>
+        <div>
+            <h4>AI Opponent</h4>
+            <div id="aiSlot" class="card-slot"></div>
+        </div>
+    </div>
+
+    <div style="margin-bottom:20px; font-size:1.2rem;">
+        Wins: <span id="pWins">0</span> | AI Wins: <span id="aWins">0</span>
+    </div>
+    <button onclick="playRound()">Draw & Duel</button>
+
+    <script>
+        const suits = ['♠', '♥', '♦', '♣'];
+        const values = ['2','3','4','5','6','7','8','9','10','J','Q','K','A'];
+        let pScore = 0; let aScore = 0;
+
+        function playRound() {
+            let pValIdx = Math.floor(Math.random() * values.length);
+            let pSuit = suits[Math.floor(Math.random() * suits.length)];
+            let aValIdx = Math.floor(Math.random() * values.length);
+            let aSuit = suits[Math.floor(Math.random() * suits.length)];
+
+            renderCard('playerSlot', values[pValIdx], pSuit);
+            renderCard('aiSlot', values[aValIdx], aSuit);
+
+            if(pValIdx > aValIdx) {
+                pScore++; document.getElementById('roundStatus').textContent = "You Win the Skirmish!";
+            } else if(aValIdx > pValIdx) {
+                aScore++; document.getElementById('roundStatus').textContent = "AI Outmaneuvered You!";
+            } else {
+                document.getElementById('roundStatus').textContent = "Stalemate! Draw again.";
+            }
+
+            document.getElementById('pWins').textContent = pScore;
+            document.getElementById('aWins').textContent = aScore;
+        }
+
+        function renderCard(slotId, val, suit) {
+            const slot = document.getElementById(slotId);
+            const isRed = suit === '♥' || suit === '♦';
+            slot.innerHTML = `
+                <div class="game-card ${isRed ? 'red' : ''}">
+                    <div>${val} ${suit}</div>
+                    <div style="font-size: 3rem; align-self: center;">${suit}</div>
+                    <div style="transform: rotate(180deg);">${val} ${suit}</div>
+                </div>`;
+        }
+    </script>
+</body>
+</html>
