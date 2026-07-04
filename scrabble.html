@@ -2,37 +2,98 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>Scrabble Deck</title>
+    <title>Scrabble Solo</title>
     <style>
-        body { background: #1a1a1a; color: #fff; font-family: sans-serif; text-align: center; padding: 40px; }
-        .back-btn { display: inline-block; margin-bottom: 20px; color: #ff5722; text-decoration: none; }
-        .deck-area { display: flex; justify-content: center; gap: 15px; margin-top: 30px; flex-wrap: wrap; }
-        .card {
-            width: 100px; height: 140px; background: #fff8e7; border-radius: 8px;
-            color: #000; position: relative; font-weight: bold; box-shadow: 0 4px 8px rgba(0,0,0,0.5);
-        }
-        .letter { font-size: 3rem; line-height: 140px; }
-        .score { position: absolute; bottom: 10px; right: 10px; font-size: 1.2rem; }
-        button { background: #ff5722; border: none; padding: 10px 20px; color: white; cursor: pointer; border-radius: 4px; font-size: 1rem;}
+        body { background: #121214; color: #fff; font-family: sans-serif; text-align: center; margin: 0; padding: 20px; }
+        .back { display: inline-block; margin-bottom: 20px; color: #00ffcc; text-decoration: none; font-weight: bold; }
+        .board { display: grid; grid-template-columns: repeat(7, 50px); gap: 4px; width: 374px; margin: 20px auto; background: #222; padding: 4px; border-radius: 6px; }
+        .cell { width: 50px; height: 50px; background: #333; display: flex; align-items: center; justify-content: center; font-size: 0.8rem; font-weight: bold; border-radius: 4px; cursor: pointer; color: #fff; }
+        .dl { background: #0066cc; } .tl { background: #0033aa; } .dw { background: #cc3333; }
+        .rack { display: flex; justify-content: center; gap: 10px; margin-top: 25px; min-height: 60px; }
+        .tile { width: 50px; height: 50px; background: #e6b800; color: #000; border-radius: 4px; display: flex; align-items: center; justify-content: center; font-size: 1.4rem; font-weight: bold; cursor: pointer; box-shadow: 0 4px 0 #b38f00; }
+        .tile.selected { border: 2px solid #00ffcc; transform: translateY(-4px); }
+        .controls { margin-top: 20px; }
+        button { background: #00ffcc; border: none; padding: 10px 20px; color: #000; font-weight: bold; cursor: pointer; border-radius: 4px; margin: 5px; }
     </style>
 </head>
 <body>
-    <a href="index.html" class="back-btn">← Back to Menu</a>
-    <h2>Scrabble Card Generator</h2>
-    <button onclick="drawCards()">Draw Hand (5 Cards)</button>
-    <div class="deck-area" id="hand"></div>
+    <a href="index.html" class="back">← Main Menu</a>
+    <h2>Scrabble Mini-Board</h2>
+    <div id="scoreDisplay">Score: 0</div>
+    
+    <div class="board" id="board"></div>
+    <div class="rack" id="rack"></div>
+    
+    <div class="controls">
+        <button onclick="replenishRack()">Draw New Tiles</button>
+        <button onclick="clearSelection()">Reset Selection</button>
+    </div>
 
     <script>
         const points = {A:1,B:3,C:3,D:2,E:1,F:4,G:2,H:4,I:1,J:8,K:5,L:1,M:3,N:1,O:1,P:3,Q:10,R:1,S:1,T:1,U:1,V:4,W:4,X:8,Y:4,Z:10};
-        function drawCards() {
+        let score = 0; let selectedTile = null;
+        const layout = [
+            ['dw','','','TL','','','dw'],
+            ['','dl','','','','dl',''],
+            ['','','dw','','dw','',''],
+            ['TL','','','dl','','','TL'],
+            ['','','dw','','dw','',''],
+            ['','dl','','','','dl',''],
+            ['dw','','','TL','','','dw']
+        ];
+
+        function init() {
+            const b = document.getElementById('board'); b.innerHTML = '';
+            for(let r=0; r<7; r++) {
+                for(let c=0; c<7; c++) {
+                    let type = layout[r][c];
+                    let cell = document.createElement('div');
+                    cell.className = 'cell ' + type;
+                    cell.textContent = type.toUpperCase();
+                    cell.onclick = () => placeTile(cell, type);
+                    b.appendChild(cell);
+                }
+            }
+            replenishRack();
+        }
+
+        function replenishRack() {
+            const r = document.getElementById('rack'); r.innerHTML = '';
             const letters = Object.keys(points);
-            const handDiv = document.getElementById('hand');
-            handDiv.innerHTML = '';
-            for(let i=0; i<5; i++) {
-                let randomLetter = letters[Math.floor(Math.random() * letters.length)];
-                handDiv.innerHTML += `<div class="card"><div class="letter">${randomLetter}</div><div class="score">${points[randomLetter]}</div></div>`;
+            for(let i=0; i<7; i++) {
+                let l = letters[Math.floor(Math.random()*letters.length)];
+                let t = document.createElement('div'); t.className = 'tile';
+                t.innerHTML = `${l}<sub style="font-size:0.6rem">${points[l]}</sub>`;
+                t.onclick = () => {
+                    if(selectedTile) selectedTile.classList.remove('selected');
+                    selectedTile = t; t.classList.add('selected');
+                };
+                r.appendChild(t);
             }
         }
+
+        function placeTile(cell, type) {
+            if(!selectedTile || cell.style.background === 'rgb(230, 184, 0)') return;
+            let letter = selectedTile.textContent[0];
+            let pts = points[letter];
+            
+            if(type === 'dl') pts *= 2;
+            if(type === 'tl') pts *= 3;
+            if(type === 'dw') pts *= 2;
+
+            score += pts;
+            document.getElementById('scoreDisplay').textContent = "Score: " + score;
+
+            cell.style.background = '#e6b800';
+            cell.style.color = '#000';
+            cell.textContent = letter;
+            
+            selectedTile.remove();
+            selectedTile = null;
+        }
+
+        function clearSelection() { if(selectedTile) selectedTile.classList.remove('selected'); selectedTile = null; }
+        init();
     </script>
 </body>
 </html>
