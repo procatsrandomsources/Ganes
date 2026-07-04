@@ -4,16 +4,16 @@
     <meta charset="UTF-8">
     <title>Tic-Tac-Toe AI</title>
     <style>
-        body { background: #1a1a1a; color: #fff; font-family: sans-serif; text-align: center; }
-        .back-btn { display: inline-block; margin: 20px; color: #ff5722; text-decoration: none; }
-        .grid { display: grid; grid-template-columns: repeat(3, 100px); gap: 5px; width: 310px; margin: 20px auto; }
-        .cell { width: 100px; height: 100px; background: #333; font-size: 2.5rem; display: flex; align-items: center; justify-content: center; cursor: pointer; border-radius: 4px; }
-        .cell:hover { background: #444; }
+        body { background: #121214; color: #fff; font-family: sans-serif; text-align: center; padding: 20px; }
+        .back { color: #00ffcc; text-decoration: none; font-weight: bold; display: inline-block; margin-bottom: 20px;}
+        .grid { display: grid; grid-template-columns: repeat(3, 100px); gap: 6px; width: 312px; margin: 20px auto; }
+        .cell { width: 100px; height: 100px; background: #222; font-size: 2.5rem; display: flex; align-items: center; justify-content: center; cursor: pointer; border-radius: 8px; border: 1px solid #333; transition: 0.2s; }
+        .cell:hover { border-color: #00ffcc; background: #2a2a35; }
     </style>
 </head>
 <body>
-    <a href="index.html" class="back-btn">← Back to Menu</a>
-    <h2>Tic-Tac-Toe vs Computer AI</h2>
+    <a href="index.html" class="back">← Main Menu</a>
+    <h2>Tic-Tac-Toe vs AI</h2>
     <h3 id="status">Your Turn (X)</h3>
     <div class="grid" id="grid"></div>
 
@@ -27,6 +27,8 @@
                 const cell = document.createElement('div');
                 cell.classList.add('cell');
                 cell.textContent = val;
+                if(val === 'X') cell.style.color = '#00ffcc';
+                if(val === 'O') cell.style.color = '#ff3366';
                 cell.addEventListener('click', () => makeMove(idx));
                 grid.appendChild(cell);
             });
@@ -34,11 +36,10 @@
 
         function makeMove(idx) {
             if (board[idx] === '' && !checkWin('X') && !checkWin('O')) {
-                board[idx] = 'X';
-                buildGrid();
+                board[idx] = 'X'; buildGrid();
                 if (!checkWin('X') && board.includes('')) {
                     document.getElementById('status').textContent = "AI thinking...";
-                    setTimeout(aiMove, 500);
+                    setTimeout(aiMove, 400);
                 } else if (checkWin('X')) { document.getElementById('status').textContent = "You Win!"; }
                   else { document.getElementById('status').textContent = "Draw!"; }
             }
@@ -47,9 +48,9 @@
         function aiMove() {
             let emptyIdxs = board.map((v, i) => v === '' ? i : null).filter(v => v !== null);
             let choice = emptyIdxs[Math.floor(Math.random() * emptyIdxs.length)];
-            board[choice] = 'O';
-            buildGrid();
+            board[choice] = 'O'; buildGrid();
             if (checkWin('O')) { document.getElementById('status').textContent = "AI Wins!"; }
+            else if(!board.includes('')) { document.getElementById('status').textContent = "Draw!"; }
             else { document.getElementById('status').textContent = "Your Turn (X)"; }
         }
 
