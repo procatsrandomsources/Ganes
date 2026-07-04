@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Wordle</title>
+    <style>
+        body { background: #1a1a1a; color: #fff; font-family: sans-serif; text-align: center; }
+        .back-btn { display: inline-block; margin: 20px; color: #ff5722; text-decoration: none; }
+        .row { display: flex; justify-content: center; margin-bottom: 5px; }
+        .tile { width: 50px; height: 50px; border: 2px solid #444; margin: 2px; font-size: 1.8rem; font-weight: bold; text-transform: uppercase; display: flex; align-items: center; justify-content: center; }
+        input { background: #222; border: 1px solid #444; color: white; padding: 10px; font-size: 1rem; text-align: center; text-transform: uppercase; letter-spacing: 2px;}
+    </style>
+</head>
+<body>
+    <a href="index.html" class="back-btn">← Back to Menu</a>
+    <h2>Wordle Clone</h2>
+    <div id="board" style="margin-bottom: 20px;"></div>
+    <input type="text" id="guessInput" maxlength="5" placeholder="Type & Enter">
+
+    <script>
+        const secret = "BURST";
+        let attempts = 0;
+        const board = document.getElementById('board');
+
+        for(let i=0; i<6; i++) {
+            let row = document.createElement('div'); row.classList.add('row');
+            for(let j=0; j<5; j++) { let tile = document.createElement('div'); tile.classList.add('tile'); row.appendChild(tile); }
+            board.appendChild(row);
+        }
+
+        document.getElementById('guessInput').addEventListener('keydown', function(e) {
+            if (e.key === 'Enter' && this.value.length === 5) {
+                let guess = this.value.toUpperCase();
+                let rows = document.getElementsByClassName('row')[attempts];
+                let tiles = rows.getElementsByClassName('tile');
+                
+                for(let i=0; i<5; i++) {
+                    tiles[i].textContent = guess[i];
+                    if(guess[i] === secret[i]) tiles[i].style.background = '#538d4e';
+                    else if(secret.includes(guess[i])) tiles[i].style.background = '#b59f3b';
+                    else tiles[i].style.background = '#3a3a3c';
+                }
+                attempts++;
+                this.value = '';
+                if(guess === secret) alert("You Win!");
+                else if(attempts === 6) alert("Game Over! Word was: " + secret);
+            }
+        });
+    </script>
+</body>
+</html>

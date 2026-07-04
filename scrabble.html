@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Scrabble Deck</title>
+    <style>
+        body { background: #1a1a1a; color: #fff; font-family: sans-serif; text-align: center; padding: 40px; }
+        .back-btn { display: inline-block; margin-bottom: 20px; color: #ff5722; text-decoration: none; }
+        .deck-area { display: flex; justify-content: center; gap: 15px; margin-top: 30px; flex-wrap: wrap; }
+        .card {
+            width: 100px; height: 140px; background: #fff8e7; border-radius: 8px;
+            color: #000; position: relative; font-weight: bold; box-shadow: 0 4px 8px rgba(0,0,0,0.5);
+        }
+        .letter { font-size: 3rem; line-height: 140px; }
+        .score { position: absolute; bottom: 10px; right: 10px; font-size: 1.2rem; }
+        button { background: #ff5722; border: none; padding: 10px 20px; color: white; cursor: pointer; border-radius: 4px; font-size: 1rem;}
+    </style>
+</head>
+<body>
+    <a href="index.html" class="back-btn">← Back to Menu</a>
+    <h2>Scrabble Card Generator</h2>
+    <button onclick="drawCards()">Draw Hand (5 Cards)</button>
+    <div class="deck-area" id="hand"></div>
+
+    <script>
+        const points = {A:1,B:3,C:3,D:2,E:1,F:4,G:2,H:4,I:1,J:8,K:5,L:1,M:3,N:1,O:1,P:3,Q:10,R:1,S:1,T:1,U:1,V:4,W:4,X:8,Y:4,Z:10};
+        function drawCards() {
+            const letters = Object.keys(points);
+            const handDiv = document.getElementById('hand');
+            handDiv.innerHTML = '';
+            for(let i=0; i<5; i++) {
+                let randomLetter = letters[Math.floor(Math.random() * letters.length)];
+                handDiv.innerHTML += `<div class="card"><div class="letter">${randomLetter}</div><div class="score">${points[randomLetter]}</div></div>`;
+            }
+        }
+    </script>
+</body>
+</html>
